@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Hub | بوابتك لعالم السفر</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root{
+  --navy:#1B4365;
+  --orange:#E67E22;
+  --bg:#f4f8fc;
+}
+
+body{
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:#333;
+}
+
+/* ===== Header ===== */
+header{
+  background:#fff;
+  padding:30px 5% 25px;
+  text-align:center;
+  border-bottom:4px solid var(--orange);
+}
+
+.logo{
+  width:110px;
+  margin-bottom:10px;
+}
+
+.brand-name{
+  font-size:2.4rem;
+  font-weight:800;
+  background:linear-gradient(90deg,#1B4365,#E67E22);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin:0;
+}
+
+.brand-tagline{
+  font-size:1.05rem;
+  color:#666;
+  margin-top:6px;
+}
+
+/* ===== Hero ===== */
+.hero{
+  background:linear-gradient(rgba(27,67,101,.85),rgba(27,67,101,.85)),
+  url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1500&q=80");
+  background-size:cover;
+  background-position:center;
+  padding:95px 5%;
+  text-align:center;
+  color:#fff;
+}
+
+.hero h2{
+  font-size:2.6rem;
+  margin-bottom:15px;
+}
+
+.hero p{
+  max-width:750px;
+  margin:auto;
+  font-size:1.15rem;
+  line-height:1.9;
+}
+
+.btn{
+  display:inline-block;
+  margin-top:35px;
+  background:var(--orange);
+  color:#fff;
+  padding:15px 38px;
+  border-radius:50px;
+  text-decoration:none;
+  font-weight:700;
+}
+
+/* ===== Services ===== */
+.services{
+  padding:80px 6%;
+  background:#fff;
+  text-align:center;
+}
+
+.services h2{
+  font-size:2.4rem;
+  color:var(--navy);
+  margin-bottom:15px;
+}
+
+.services .intro{
+  max-width:760px;
+  margin:0 auto 55px;
+  font-size:1.05rem;
+  color:#555;
+}
+
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:25px;
+}
+
+.service-card{
+  background:#f7fbff;
+  padding:32px 26px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.05);
+  transition:.35s;
+}
+
+.service-card i{
+  font-size:2.7rem;
+  color:var(--orange);
+  margin-bottom:18px;
+}
+
+.service-card h3{
+  font-size:1.2rem;
+  margin-bottom:10px;
+  color:var(--navy);
+}
+
+.service-card p{
+  font-size:.95rem;
+  color:#555;
+  line-height:1.7;
+}
+
+.service-card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 20px 40px rgba(0,0,0,.12);
+}
+
+.service-card.highlight{
+  background:linear-gradient(135deg,#E67E22,#f39c12);
+}
+
+.service-card.highlight i,
+.service-card.highlight h3,
+.service-card.highlight p{
+  color:#fff;
+}
+
+/* ===== Contact ===== */
+.contact{
+  background:var(--navy);
+  color:#fff;
+  padding:70px 6%;
+  text-align:center;
+}
+
+.contact h2{
+  font-size:2.2rem;
+  margin-bottom:25px;
+}
+
+.contact-links{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:18px;
+}
+
+.contact-links a{
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  padding:14px 25px;
+  border-radius:12px;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid rgba(255,255,255,.25);
+}
+
+/* ===== WhatsApp ===== */
+.wa{
+  position:fixed;
+  bottom:25px;
+  left:25px;
+  width:65px;
+  height:65px;
+  background:#25d366;
+  color:#fff;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:34px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+  z-index:999;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(37,211,102,.7);}
+  70%{box-shadow:0 0 0 18px rgba(37,211,102,0);}
+  100%{box-shadow:0 0 0 0 rgba(37,211,102,0);}
+}
+
+/* ===== Footer ===== */
+footer{
+  background:#122d44;
+  color:rgba(255,255,255,.7);
+  text-align:center;
+  padding:30px;
+  font-size:.9rem;
+}
+
+/* Mobile */
+@media(max-width:600px){
+  .hero h2{font-size:2rem;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png" alt="Travel Hub Logo" class="logo">
+  <h1 class="brand-name">Travel Hub</h1>
+  <p class="brand-tagline">بوابتك لعالم السفر بلا حدود</p>
+</header>
+
+<section class="hero">
+  <h2>سفرك معنا مضمون</h2>
+  <p>
+    نوفر لك خدمات سفر عالمية متكاملة تشمل تذاكر الطيران لأكثر من 1200 خط طيران،
+    حجوزات الفنادق، التأشيرات، والدعم الكامل قبل وأثناء وبعد الرحلة.
+  </p>
+  <a class="btn" href="https://wa.me/249960278594">احجز رحلتك الآن</a>
+</section>
+
+<section class="services">
+  <h2>خدماتنا المتكاملة</h2>
+  <p class="intro">كل ما تحتاجه لرحلة مريحة وآمنة، نقدمه لك باحتراف وثقة.</p>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <i class="fas fa-plane-departure"></i>
+      <h3>تذاكر طيران عالمية</h3>
+      <p>حجوزات لجميع دول العالم عبر أكثر من 1200 خط طيران.</p>
+    </div>
+
+    <div class="service-card">
+      <i class="fas fa-hotel"></i>
+      <h3>حجوزات فنادق</h3>
+      <p>فنادق محلية وعالمية بأفضل الأسعار.</p>
+    </div>
+
+    <div class="service-card">
+      <i class="fas fa-passport"></i>
+      <h3>استخراج التأشيرات</h3>
+      <p>مساعدة كاملة في استخراج تأشيرات جميع الدول.</p>
+    </div>
+
+    <div class="service-card highlight">
+      <i class="fas fa-bolt"></i>
+      <h3>إصدار فوري للتذاكر</h3>
+      <p>تذاكر مؤكدة وسريعة بدون تأخير.</p>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <h2>تواصل معنا</h2>
+  <div class="contact-links">
+    <a href="tel:+249960278594"><i class="fas fa-phone"></i> 0960278594</a>
+    <a href="tel:+249114610204"><i class="fas fa-phone"></i> 0114610204</a>
+    <a href="mailto:hsn46475@gmail.com"><i class="fas fa-envelope"></i> Email</a>
+    <a href="https://chat.whatsapp.com/GGxhWOBUsXgJr98kbB1DmD"><i class="fab fa-whatsapp"></i> قروب واتساب</a>
+  </div>
+</section>
+
+<a href="https://wa.me/249960278594" class="wa">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<footer>
+  <p>📍 السودان – الإدارة: حسن طارق حسن حافظ</p>
+  <p>© 2025 Travel Hub Official</p>
+</footer>
+
+</body>
+</html>
