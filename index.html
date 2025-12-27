@@ -30,7 +30,6 @@
             line-height: 1.6;
         }
 
-        /* Language Switch */
         .lang-switch {
             position: fixed;
             top: 15px;
@@ -49,7 +48,6 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
-        /* Header & Navigation */
         header {
             background: var(--white);
             padding: 25px 20px;
@@ -71,7 +69,6 @@
             font-size: 1.1rem;
         }
 
-        /* Hero Section */
         .hero {
             position: relative;
             background: linear-gradient(rgba(27,67,101,0.85), rgba(27,67,101,0.85)),
@@ -111,7 +108,6 @@
             box-shadow: 0 6px 20px rgba(230, 126, 34, 0.6);
         }
 
-        /* Sections Styling */
         section {
             padding: 80px 20px;
             max-width: 1200px;
@@ -140,7 +136,6 @@
             border-radius: 2px;
         }
 
-        /* Services Grid */
         .services-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -176,7 +171,6 @@
             font-size: 1rem;
         }
 
-        /* Booking Form */
         #bookingSection {
             background: var(--white);
             border-radius: 30px;
@@ -228,7 +222,6 @@
             background: #d35400;
         }
 
-        /* Flight Results */
         #results {
             margin-top: 40px;
         }
@@ -296,7 +289,6 @@
             transform: scale(1.05);
         }
 
-        /* Contact Section */
         .contact-section {
             background: var(--blue);
             color: #fff;
@@ -327,7 +319,6 @@
             background: rgba(255,255,255,0.2);
         }
 
-        /* Footer */
         footer {
             background: #0d263a;
             color: #99aab5;
@@ -336,7 +327,6 @@
         }
         footer p { margin: 5px 0; }
 
-        /* Floating WhatsApp */
         .whatsapp-float {
             position: fixed;
             bottom: 30px;
@@ -362,7 +352,6 @@
             100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
         }
 
-        /* Responsive */
         @media (max-width: 768px) {
             .hero h1 { font-size: 2rem; }
             .brand { font-size: 2.2rem; }
@@ -426,7 +415,7 @@
             </div>
             <div class="form-group">
                 <label>إلى (الوجهة)</label>
-                <input type="text" id="to" placeholder="مثلاً: KRT" required>
+                <input type="text" id="to" placeholder="مثلاً: LHR" required>
             </div>
             <div class="form-group">
                 <label>التاريخ</label>
@@ -467,8 +456,7 @@
     </a>
 
     <script>
-        // الإعدادات
-        const EXCHANGE_RATE = 3650; // سعر صرف الدولار للجنيه السوداني
+        const EXCHANGE_RATE = 3650;
 
         function showBooking() {
             const section = document.getElementById('bookingSection');
@@ -483,7 +471,6 @@
             const to = document.getElementById('to').value.toUpperCase();
             const date = document.getElementById('date').value;
 
-            // رسالة جاري التحميل
             resultsDiv.innerHTML = `
                 <div style="text-align:center; padding:40px;">
                     <i class="fas fa-spinner fa-spin" style="font-size:3rem; color:var(--orange);"></i>
@@ -492,38 +479,44 @@
             `;
 
             try {
-                // طلب البيانات من السيرفر (Worker)
-                const apiUrl = `https://flight-search-api.hsn46475.workers.dev/search?from=${from}&to=${to}&date=${date}`;
-                const response = await fetch(apiUrl);
+                // الربط برابط Vercel الخاص بك
+                const apiUrl = `https://travelhub-sigma.vercel.app/api/search`;
                 
-                if (!response.ok) throw new Error('Network Error');
+                const response = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ origin: from, destination: to, date: date })
+                });
                 
-                const data = await response.json();
+                if (!response.ok) throw new Error('فشل الاتصال بمحرك البحث');
+                
+                const responseData = await response.json();
+                const offers = responseData.data.offers;
 
-                // التحقق من وجود رحلات في الرد
-                if (data.flights && data.flights.length > 0) {
-                    resultsDiv.innerHTML = ''; // مسح التحميل
-                    
-                    data.flights.forEach(flight => {
-                        const sdgPrice = (flight.price_usd * EXCHANGE_RATE).toLocaleString();
+                if (offers && offers.length > 0) {
+                    resultsDiv.innerHTML = '';
+                    offers.forEach(offer => {
+                        const airline = offer.owner.name;
+                        const priceUsd = offer.total_amount;
+                        const sdgPrice = (parseFloat(priceUsd) * EXCHANGE_RATE).toLocaleString();
                         
                         const card = `
                             <div class="flight-card">
                                 <div class="flight-info">
-                                    <h3>✈️ ${flight.airline}</h3>
+                                    <h3>✈️ ${airline}</h3>
                                     <div class="flight-route">
                                         <span class="code">${from}</span>
                                         <i class="fas fa-long-arrow-alt-left"></i>
                                         <span class="code">${to}</span>
                                     </div>
-                                    <small>رقم الرحلة: ${flight.flight_number}</small>
+                                    <small>تأكيد فوري عبر الوكالة</small>
                                 </div>
                                 <div class="flight-price">
-                                    <span class="price-usd">$${flight.price_usd}</span>
+                                    <span class="price-usd">$${priceUsd}</span>
                                     <span class="price-sdg">${sdgPrice} SDG</span>
-                                    <a href="https://wa.me/249960278594?text=طلب حجز رحلة: ${flight.airline} من ${from} إلى ${to} بسعر ${flight.price_usd} دولار" 
+                                    <a href="https://wa.me/249960278594?text=طلب حجز رحلة: ${airline} من ${from} إلى ${to} بسعر ${priceUsd} دولار" 
                                        class="book-now-wa" target="_blank">
-                                       <i class="fab fa-whatsapp"></i> احجز الآن
+                                       <i class="fab fa-whatsapp"></i> احجز عبر واتساب
                                     </a>
                                 </div>
                             </div>
@@ -531,19 +524,16 @@
                         resultsDiv.innerHTML += card;
                     });
                 } else {
-                    resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لا توجد رحلات متاحة لهذا المسار في الوقت الحالي.</div>';
+                    resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لا توجد رحلات متاحة لهذا التاريخ. جرب تاريخاً آخر.</div>';
                 }
-
             } catch (error) {
-                console.error('Error:', error);
-                resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ في الاتصال بالسيرفر. يرجى المحاولة لاحقاً.</div>';
+                resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ: تأكد من صحة أكواد المطارات والتاريخ.</div>`;
             }
         }
 
         function changeLang(l) {
             document.documentElement.lang = l;
             document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-            alert(l === 'ar' ? 'تم تحويل الواجهة للعربية' : 'Interface switched to English');
         }
     </script>
 </body>
