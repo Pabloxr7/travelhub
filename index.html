@@ -467,14 +467,14 @@
         async function handleSearch(e) {
             e.preventDefault();
             const resultsDiv = document.getElementById('results');
-            const from = document.getElementById('from').value.toUpperCase();
-            const to = document.getElementById('to').value.toUpperCase();
+            const from = document.getElementById('from').value.toUpperCase().trim();
+            const to = document.getElementById('to').value.toUpperCase().trim();
             const date = document.getElementById('date').value;
 
             resultsDiv.innerHTML = `
                 <div style="text-align:center; padding:40px;">
                     <i class="fas fa-spinner fa-spin" style="font-size:3rem; color:var(--orange);"></i>
-                    <p style="margin-top:15px; font-weight:700;">جاري البحث في عروض شركات الطيران...</p>
+                    <p style="margin-top:15px; font-weight:700;">جاري البحث عن أفضل الرحلات...</p>
                 </div>
             `;
 
@@ -488,19 +488,23 @@
                     body: JSON.stringify({ origin: from, destination: to, date: date })
                 });
                 
-                if (!response.ok) throw new Error('فشل الاتصال بمحرك البحث');
-                
                 const responseData = await response.json();
-                const offers = responseData.data.offers;
 
-                if (offers && offers.length > 0) {
+                if (responseData && responseData.data && responseData.data.offers) {
+                    const offers = responseData.data.offers;
+                    
+                    if (offers.length === 0) {
+                        resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لا توجد رحلات متاحة لهذا التاريخ. جرب تاريخاً آخر.</div>';
+                        return;
+                    }
+
                     resultsDiv.innerHTML = '';
                     offers.forEach(offer => {
                         const airline = offer.owner.name;
                         const priceUsd = offer.total_amount;
                         const sdgPrice = (parseFloat(priceUsd) * EXCHANGE_RATE).toLocaleString();
                         
-                        const card = `
+                        resultsDiv.innerHTML += `
                             <div class="flight-card">
                                 <div class="flight-info">
                                     <h3>✈️ ${airline}</h3>
@@ -521,13 +525,13 @@
                                 </div>
                             </div>
                         `;
-                        resultsDiv.innerHTML += card;
                     });
                 } else {
-                    resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لا توجد رحلات متاحة لهذا التاريخ. جرب تاريخاً آخر.</div>';
+                    const msg = responseData.errors ? responseData.errors[0].message : "لا توجد رحلات متاحة لهذا المسار.";
+                    resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ ${msg}</div>`;
                 }
             } catch (error) {
-                resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ: تأكد من صحة أكواد المطارات والتاريخ.</div>`;
+                resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ في الاتصال بمحرك البحث.</div>`;
             }
         }
 
