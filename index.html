@@ -479,7 +479,6 @@
             `;
 
             try {
-                // الربط برابط Vercel الخاص بك
                 const apiUrl = `https://travelhub-sigma.vercel.app/api/search`;
                 
                 const response = await fetch(apiUrl, {
@@ -526,12 +525,14 @@
                             </div>
                         `;
                     });
+                } else if (responseData.errors) {
+                    const errorMsg = responseData.errors[0].message;
+                    resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ تنبيه من النظام: ${errorMsg}</div>`;
                 } else {
-                    const msg = responseData.errors ? responseData.errors[0].message : "لا توجد رحلات متاحة لهذا المسار.";
-                    resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ ${msg}</div>`;
+                    resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لم نتمكن من العثور على رحلات. جرب تغيير الوجهة أو التاريخ.</div>';
                 }
             } catch (error) {
-                resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ في الاتصال بمحرك البحث.</div>`;
+                resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ فني في محرك البحث.</div>`;
             }
         }
 
