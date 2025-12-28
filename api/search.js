@@ -9,13 +9,20 @@ export default async function handler(req, res) {
     const response = await fetch("https://api.duffel.com/air/offer_requests", {
       method: "POST",
       headers: {
+        // استخدمنا هنا علامة ` لضمان قراءة المفتاح من Vercel بشكل صحيح
         "Authorization": `Bearer ${process.env.DUFFEL_API_KEY}`,
         "Content-Type": "application/json",
-        "Duffel-Version": "v2" // جرب تغييرها إلى v2 
+        "Duffel-Version": "v1"
       },
       body: JSON.stringify({
         data: {
-          slices: [{ origin, destination, departure_date: date }],
+          slices: [
+            {
+              origin: origin,
+              destination: destination,
+              departure_date: date
+            }
+          ],
           passengers: [{ type: "adult" }],
           cabin_class: "economy"
         }
@@ -23,13 +30,7 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json();
-    
-    // إذا أرجعت Duffel خطأ، أرسله للواجهة لنعرفه
-    if (data.errors) {
-        return res.status(400).json({ errorFromDuffel: data.errors });
-    }
-
-    res.status(200).json(data);
+    res.status(response.status).json(data);
 
   } catch (error) {
     res.status(500).json({ error: error.message });
