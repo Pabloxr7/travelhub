@@ -1,4 +1,13 @@
 export default async function handler(req, res) {
+  // تفعيل CORS للسماح بالاتصال من GitHub Pages
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   if (req.method !== "POST") {
     return res.status(405).json({ message: "Only POST allowed" });
   }
@@ -9,7 +18,7 @@ export default async function handler(req, res) {
     const response = await fetch("https://api.duffel.com/air/offer_requests", {
       method: "POST",
       headers: {
-        // استخدمنا هنا علامة ` لضمان قراءة المفتاح من Vercel بشكل صحيح
+        // تأكد من استخدام علامة الـ Backtick (`) هنا
         "Authorization": `Bearer ${process.env.DUFFEL_API_KEY}`,
         "Content-Type": "application/json",
         "Duffel-Version": "v1"
