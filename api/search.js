@@ -1,4 +1,5 @@
 export default async function handler(req, res) {
+  // إعدادات السماح بالاتصال
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -14,7 +15,7 @@ export default async function handler(req, res) {
       headers: {
         "Authorization": `Bearer ${process.env.DUFFEL_API_KEY}`,
         "Content-Type": "application/json",
-        "Duffel-Version": "beta" // تم التحديث هنا من v1 إلى beta
+        "Duffel-Version": "2021-10-25" // هذا هو التاريخ الذي يدعمه النظام عالمياً للحسابات الجديدة
       },
       body: JSON.stringify({
         data: {
