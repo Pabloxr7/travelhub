@@ -30,6 +30,7 @@
             line-height: 1.6;
         }
 
+        /* Language Switch */
         .lang-switch {
             position: fixed;
             top: 15px;
@@ -48,6 +49,7 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
+        /* Header & Navigation */
         header {
             background: var(--white);
             padding: 25px 20px;
@@ -69,6 +71,7 @@
             font-size: 1.1rem;
         }
 
+        /* Hero Section */
         .hero {
             position: relative;
             background: linear-gradient(rgba(27,67,101,0.85), rgba(27,67,101,0.85)),
@@ -108,6 +111,7 @@
             box-shadow: 0 6px 20px rgba(230, 126, 34, 0.6);
         }
 
+        /* Sections Styling */
         section {
             padding: 80px 20px;
             max-width: 1200px;
@@ -136,6 +140,7 @@
             border-radius: 2px;
         }
 
+        /* Services Grid */
         .services-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -171,6 +176,7 @@
             font-size: 1rem;
         }
 
+        /* Booking Form */
         #bookingSection {
             background: var(--white);
             border-radius: 30px;
@@ -222,6 +228,7 @@
             background: #d35400;
         }
 
+        /* Flight Results */
         #results {
             margin-top: 40px;
         }
@@ -289,6 +296,7 @@
             transform: scale(1.05);
         }
 
+        /* Contact Section */
         .contact-section {
             background: var(--blue);
             color: #fff;
@@ -319,6 +327,7 @@
             background: rgba(255,255,255,0.2);
         }
 
+        /* Footer */
         footer {
             background: #0d263a;
             color: #99aab5;
@@ -327,6 +336,7 @@
         }
         footer p { margin: 5px 0; }
 
+        /* Floating WhatsApp */
         .whatsapp-float {
             position: fixed;
             bottom: 30px;
@@ -352,6 +362,7 @@
             100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
         }
 
+        /* Responsive */
         @media (max-width: 768px) {
             .hero h1 { font-size: 2rem; }
             .brand { font-size: 2.2rem; }
@@ -411,11 +422,11 @@
         <form class="booking-form" onsubmit="handleSearch(event)">
             <div class="form-group">
                 <label>من (المغادرة)</label>
-                <input type="text" id="from" placeholder="مثلاً: DXB" required>
+                <input type="text" id="from" placeholder="مثلاً: DXB" required maxlength="3">
             </div>
             <div class="form-group">
                 <label>إلى (الوجهة)</label>
-                <input type="text" id="to" placeholder="مثلاً: LHR" required>
+                <input type="text" id="to" placeholder="مثلاً: CAI" required maxlength="3">
             </div>
             <div class="form-group">
                 <label>التاريخ</label>
@@ -456,7 +467,22 @@
     </a>
 
     <script>
-        const EXCHANGE_RATE = 3650;
+        // التعديل 1: تحديث سعر الصرف للجنيه السوداني ليصبح 3650
+        const EXCHANGE_RATE = 3650; 
+
+        // قاموس لتحويل رموز شركات الطيران لأسماء كاملة
+        const airlineNames = {
+            'EK': 'طيران الإمارات',
+            'QR': 'الخطوط القطرية',
+            'EY': 'الاتحاد للطيران',
+            'MS': 'مصر للطيران',
+            'SV': 'الخطوط السعودية',
+            'XY': 'طيران ناس',
+            'FZ': 'فلاي دبي',
+            'TK': 'الخطوط التركية',
+            'J9': 'طيران الجزيرة',
+            'ET': 'الخطوط الإثيوبية'
+        };
 
         function showBooking() {
             const section = document.getElementById('bookingSection');
@@ -471,16 +497,16 @@
             const to = document.getElementById('to').value.toUpperCase().trim();
             const date = document.getElementById('date').value;
 
+            // التعديل 2: رسالة انتظار احترافية بدون ذكر أي أسماء تقنية
             resultsDiv.innerHTML = `
                 <div style="text-align:center; padding:40px;">
                     <i class="fas fa-spinner fa-spin" style="font-size:3rem; color:var(--orange);"></i>
-                    <p style="margin-top:15px; font-weight:700;">جاري البحث عن أفضل الرحلات...</p>
+                    <p style="margin-top:15px; font-weight:700;">جاري البحث عن أفضل الأسعار المتاحة لرحلتك...</p>
                 </div>
             `;
 
             try {
                 const apiUrl = `https://travelhub-sigma.vercel.app/api/search`;
-                
                 const response = await fetch(apiUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -489,50 +515,55 @@
                 
                 const responseData = await response.json();
 
-                if (responseData && responseData.data && responseData.data.offers) {
-                    const offers = responseData.data.offers;
+                if (responseData && responseData.data && responseData.data.length > 0) {
+                    resultsDiv.innerHTML = ''; 
                     
-                    if (offers.length === 0) {
-                        resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لا توجد رحلات متاحة لهذا التاريخ. جرب تاريخاً آخر.</div>';
-                        return;
-                    }
-
-                    resultsDiv.innerHTML = '';
-                    offers.forEach(offer => {
-                        const airline = offer.owner.name;
-                        const priceUsd = offer.total_amount;
+                    responseData.data.forEach(flight => {
+                        const priceUsd = flight.price.total;
+                        const airlineCode = flight.validatingAirlineCodes[0];
                         const sdgPrice = (parseFloat(priceUsd) * EXCHANGE_RATE).toLocaleString();
+                        
+                        // التعديل 3: استخدام اسم الشركة الكامل من القاموس
+                        const fullAirlineName = airlineNames[airlineCode] || `طيران (${airlineCode})`;
+                        
+                        // التعديل 4: استخدام رابط لوغو شركات الطيران المباشر والمستقر
+                        const logoUrl = `https://www.skyscanner.net/images/airlines/favicon/${airlineCode}.png`;
                         
                         resultsDiv.innerHTML += `
                             <div class="flight-card">
                                 <div class="flight-info">
-                                    <h3>✈️ ${airline}</h3>
+                                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:15px;">
+                                        <img src="${logoUrl}" 
+                                             onerror="this.src='https://img.icons8.com/color/48/airport.png'" 
+                                             alt="${airlineCode}" 
+                                             style="width:40px; height:40px; object-fit:contain; background:#fff; padding:3px; border-radius:6px; border:1px solid #eee;">
+                                        <h3 style="margin:0; font-size:1.4rem; color:var(--blue);">${fullAirlineName}</h3>
+                                    </div>
                                     <div class="flight-route">
                                         <span class="code">${from}</span>
                                         <i class="fas fa-long-arrow-alt-left"></i>
                                         <span class="code">${to}</span>
                                     </div>
-                                    <small>تأكيد فوري عبر الوكالة</small>
+                                    <small style="color:#777;">السعر النهائي يشمل الضرائب</small>
                                 </div>
                                 <div class="flight-price">
                                     <span class="price-usd">$${priceUsd}</span>
                                     <span class="price-sdg">${sdgPrice} SDG</span>
-                                    <a href="https://wa.me/249960278594?text=طلب حجز رحلة: ${airline} من ${from} إلى ${to} بسعر ${priceUsd} دولار" 
+                                    <a href="https://wa.me/249960278594?text=طلب حجز رحلة ${fullAirlineName} من ${from} إلى ${to} بسعر ${priceUsd} دولار" 
                                        class="book-now-wa" target="_blank">
-                                       <i class="fab fa-whatsapp"></i> احجز عبر واتساب
+                                       <i class="fab fa-whatsapp"></i> احجز الآن عبر واتساب
                                     </a>
                                 </div>
                             </div>
                         `;
                     });
-                } else if (responseData.errors) {
-                    const errorMsg = responseData.errors[0].message;
-                    resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ تنبيه من النظام: ${errorMsg}</div>`;
                 } else {
-                    resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لم نتمكن من العثور على رحلات. جرب تغيير الوجهة أو التاريخ.</div>';
+                    resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">❌ لم نجد رحلات متاحة لهذا المسار في التاريخ المحدد. يرجى تجربة تاريخ آخر.</div>';
                 }
+
             } catch (error) {
-                resultsDiv.innerHTML = `<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ حدث خطأ فني في محرك البحث.</div>`;
+                console.error('Error:', error);
+                resultsDiv.innerHTML = '<div style="text-align:center; padding:30px; color:red; font-weight:700;">⚠️ عذراً، نواجه ضغطاً في النظام حالياً. يرجى إعادة المحاولة لاحقاً.</div>';
             }
         }
 
