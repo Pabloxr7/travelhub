@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  // إعدادات السماح بالوصول (CORS)
+  // إعدادات الوصول (CORS)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -8,36 +8,33 @@ export default async function handler(req, res) {
 
   try {
     const { origin, destination, date } = req.body;
-    
-    // تنسيق التاريخ ليكون YYYY-MM-DD
-    const formattedDate = date.replace(/\//g, '-');
+    // تحويل التاريخ لصيغة YYYY-MM-DD التي يطلبها Amadeus
+    const cleanDate = date.replace(/\//g, '-');
 
-    const response = await fetch("https://api.duffel.com/air/offer_requests", {
+    // 1. طلب التوكن (Access Token) باستخدام مفاتيحك الجديدة
+    const authResponse = await fetch("https://test.api.amadeus.com/v1/security/oauth2/token", {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${process.env.DUFFEL_API_KEY}`,
-        "Content-Type": "application/json"
-        // تم حذف سطر Duffel-Version ليختار النظام النسخة الافتراضية لحسابك
-      },
-      body: JSON.stringify({
-        data: {
-          slices: [{ 
-            origin: origin.toUpperCase().trim(), 
-            destination: destination.toUpperCase().trim(), 
-            departure_date: formattedDate 
-          }],
-          passengers: [{ type: "adult" }],
-          cabin_class: "economy"
-        }
-      })
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=client_credentials&client_id=${process.env.AMADEUS_CLIENT_ID}&client_secret=${process.env.AMADEUS_CLIENT_SECRET}`
     });
 
-    const result = await response.json();
+    const authData = await authResponse.json();
+    if (!authData.access_token) throw new Error("فشل في الحصول على تصريح الدخول");
+
+    // 2. البحث عن الرحلات في Amadeus
+    const flightUrl = `https://test.api.amadeus.com/v2/shopping/flight-offers?originLocationCode=${origin.toUpperCase()}&destinationLocationCode=${destination.toUpperCase()}&departureDate=${cleanDate}&adults=1&currencyCode=USD&max=10`;
+
+    const flightResponse = await fetch(flightUrl, {
+      headers: { "Authorization": `Bearer ${authData.access_token}` }
+    });
+
+    const result = await flightResponse.json();
     
-    // إرجاع النتيجة مباشرة
-    return res.status(response.status).json(result);
+    // إرسال النتائج النهائية للموقع
+    return res.status(200).json(result);
 
   } catch (error) {
+    console.error("خطأ في البحث:", error.message);
     return res.status(500).json({ error: error.message });
   }
 }
